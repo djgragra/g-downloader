@@ -75,5 +75,8 @@
       "language": "1040",
       "shortcutName": "G-Downloader"
     }
+  },
+  "overrides": {
+    "tar": "^8.1.1"
   }
 }
