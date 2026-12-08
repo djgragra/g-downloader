@@ -5,6 +5,7 @@
 //    a cron expression gives, on that day, the times it has on the nearest day with that weekday of the same week;
 //  - one-off schedules and every-N-minutes schedules are not moved by "treat as".
 import { CronExpressionParser } from 'cron-parser';
+import { taskExceptions } from './holidays.js';
 import { effectiveWeekday, isSkippedDay, ruleForDay, treatDays } from './exceptions.js';
 
 const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -261,7 +262,7 @@ export function upcomingOccurrencesForSchedule(schedule, now, maxCount, ex = [])
 // The most recent occurrence (at or before "now") among the task's cron schedules. A manual "run now" uses it so that
 // {date}/{time} placeholders point at the last edition instead of the click time.
 export function lastScheduledOccurrence(task, now = new Date()) {
-  const ex = task.exceptions || [];
+  const ex = taskExceptions(task, now);
   let best = null;
   for (const schedule of task.schedules || []) {
     if (schedule.enabled === false || schedule.type !== 'cron') continue;
@@ -273,7 +274,7 @@ export function lastScheduledOccurrence(task, now = new Date()) {
 
 // The last "count" occurrences (newest first, at or before "now") of the task's cron schedules within "days" days.
 export function recentOccurrences(task, now = new Date(), count = 12, days = 3) {
-  const ex = task.exceptions || [];
+  const ex = taskExceptions(task, now);
   const out = [];
   const from = new Date(now.getTime() - days * 86_400_000);
   for (const schedule of task.schedules || []) {
@@ -285,7 +286,7 @@ export function recentOccurrences(task, now = new Date(), count = 12, days = 3) 
 }
 
 export function nextRunForTask(task, now = new Date()) {
-  const ex = task.exceptions || [];
+  const ex = taskExceptions(task, now);
   let best = null;
   for (const schedule of task.schedules || []) {
     const candidate = upcomingOccurrencesForSchedule(schedule, now, 1, ex)[0] || null;

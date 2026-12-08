@@ -7,6 +7,7 @@ import { M } from './i18n.js';
 import { defaults, sanitizeSettings, validRepo, UPDATE_REPO } from './settings.js';
 import { SEALED_PREFIX, mapTaskSecrets, mapSettingsSecrets } from './secrets.js';
 import { normalizeExceptions } from './exceptions.js';
+import { normalizeTaskHolidays, setHolidayContext } from './holidays.js';
 
 // Read before the store is created: creating it writes the file with its defaults.
 // A settings file existed before this start: the first start of a new version then counts as an update, not as a new installation.
@@ -122,15 +123,20 @@ export function setWindowBounds(bounds) {
   store.set('windowBounds', bounds);
 }
 
+// the red calendar (src/holidays.js) reads its settings from here: refreshed whenever the settings change
+export const syncHolidayContext = (s = getSettings()) => setHolidayContext({ holidays: s.holidays, language: s.language });
+
 export function updateSettings(patch) {
   const next = sanitizeSettings(patch, getSettings());
   store.set('settings', mapSettingsSecrets(next, seal));
+  syncHolidayContext(next);
   return next;
 }
 
 export function replaceSettings(settings) {
   const next = sanitizeSettings(settings, defaults());
   store.set('settings', mapSettingsSecrets(next, seal));
+  syncHolidayContext(next);
   return next;
 }
 
@@ -159,6 +165,7 @@ export function saveTask(task) {
   const tasks = store.get('tasks');
   const idx = tasks.findIndex((t) => t.id === task.id);
   task.exceptions = normalizeExceptions(task.exceptions);
+  task.holidays = normalizeTaskHolidays(task.holidays);
   const stored = mapTaskSecrets(task, seal);
   if (idx >= 0) {
     tasks[idx] = stored;
@@ -207,6 +214,7 @@ export function newTaskTemplate() {
     notifyOnFailure: true,
     runOnSave: false,
     exceptions: [], // [{id, from, to, mode:'skip'|'treat', treatAs, note}]: calendar exceptions (src/exceptions.js)
+    holidays: { mode: 'off', treatAs: 0 }, // what the task does on the red days of the calendar: 'off' | 'treat' | 'skip' (src/holidays.js)
     // wait for a file that is published late: retry every N minutes for at most M minutes (src/waitwindow.js)
     waitWindow: { enabled: false, everyMinutes: 1, maxMinutes: 20, minSizeKB: 0, rejectWebPage: true, stableSeconds: 5 },
     schedules: [], // [{id, type:'cron'|'once'|'interval', expr, datetime, everyMinutes, enabled}]
@@ -304,7 +312,7 @@ export function getConfig() {
 // Applies what src/backup.js prepared: `settings` and `tasks` are the plain final data.
 export function applyConfig({ settings, tasks }, { replaceSettingsToo = true } = {}) {
   if (replaceSettingsToo && settings) store.set('settings', mapSettingsSecrets(sanitizeSettings(settings, defaults()), seal));
-  store.set('tasks', tasks.map((t) => mapTaskSecrets({ ...t, exceptions: normalizeExceptions(t.exceptions) }, seal)));
+  store.set('tasks', tasks.map((t) => mapTaskSecrets({ ...t, exceptions: normalizeExceptions(t.exceptions), holidays: normalizeTaskHolidays(t.holidays) }, seal)));
   return getConfig();
 }
 

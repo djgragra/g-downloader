@@ -3,6 +3,7 @@
 // Electron-free and file-free (the main process asks for the file and applies the plan), so it can be tested.
 // The data is `{ settings, tasks }` as the app uses it (plain); sealed values (enc:v1:) never come out of a file.
 import { sanitizeSettings, defaults } from './settings.js';
+import { normalizeTaskHolidays } from './holidays.js';
 import { SEALED_PREFIX, secretSlots, stripSecrets, withoutUserInfo, hasUserInfo, taskAuthSlotId, taskUrlSlotId, scheduleUrlSlotId, headerSlotId, SENSITIVE_HEADER_RE } from './secrets.js';
 
 export const BACKUP_APP = 'g-downloader';
@@ -51,6 +52,7 @@ export function normalizeTask(raw) {
   if (!Array.isArray(t.schedules)) t.schedules = [];
   if (!Array.isArray(t.postActions)) t.postActions = [];
   if (!Array.isArray(t.exceptions)) t.exceptions = [];
+  t.holidays = normalizeTaskHolidays(t.holidays);
   t.schedules = t.schedules.filter(isObj);
   t.postActions = t.postActions.filter(isObj);
   return t;

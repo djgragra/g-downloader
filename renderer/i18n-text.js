@@ -2195,6 +2195,170 @@ const UI_TEXT = {
  "✓ Copiato negli appunti": [
   "✓ Copied to the clipboard",
   "✓ Copiado al portapapeles"
+ ],
+ "segue gli orari di {weekday}": [
+  "follows the {weekday} timetable",
+  "sigue los horarios del {weekday}"
+ ],
+ "non scarica": [
+  "does not download",
+  "no descarga"
+ ],
+ "nessuna regola: orari del giorno": [
+  "no rule: the day's own timetable",
+  "sin regla: horarios del propio día"
+ ],
+ "Date rosse": [
+  "Red days",
+  "Fechas rojas"
+ ],
+ "— cosa fa questo task nelle festività del calendario (Impostazioni → Avvisi → Date rosse)": [
+  "— what this task does on the public holidays of the calendar (Settings → Alerts → Red days)",
+  "— qué hace esta tarea en los festivos del calendario (Ajustes → Avisos → Fechas rojas)"
+ ],
+ "Nelle date rosse": [
+  "On red days",
+  "En las fechas rojas"
+ ],
+ "Nessuna regola (orari del giorno)": [
+  "No rule (the day's own timetable)",
+  "Sin regla (horarios del propio día)"
+ ],
+ "Segui gli orari di un altro giorno (palinsesto festivo)": [
+  "Follow the timetable of another weekday (holiday schedule)",
+  "Seguir los horarios de otro día de la semana (programación festiva)"
+ ],
+ "giorno festivo": [
+  "public holiday",
+  "día festivo"
+ ],
+ "eccezione manuale: vince su questa regola": [
+  "manual exception: it wins over this rule",
+  "excepción manual: prevalece sobre esta regla"
+ ],
+ "Nessuna data rossa in calendario: scegli il paese in Impostazioni → Avvisi → Date rosse.": [
+  "No red day in the calendar: choose the country in Settings → Alerts → Red days.",
+  "Ninguna fecha roja en el calendario: elige el país en Ajustes → Avisos → Fechas rojas."
+ ],
+ "Dà la stessa regola a più task, scelti a mano o per categoria": [
+  "Gives the same rule to several tasks, picked one by one or by category",
+  "Da la misma regla a varias tareas, elegidas una a una o por categoría"
+ ],
+ "Con una regola, il task segue da solo il calendario ogni anno: niente da ricordare. Il caso tipico: un'agenzia che nelle feste manda il palinsesto della domenica. Un'eccezione scritta a mano per lo stesso giorno ha sempre la precedenza. Le esecuzioni manuali non cambiano. La regola vale dopo Salva.": [
+  "With a rule the task follows the calendar by itself every year: nothing to remember. The typical case: an agency that sends its Sunday schedule on holidays. An exception written by hand for the same day always wins. Manual runs do not change. The rule applies after Save.",
+  "Con una regla, la tarea sigue el calendario sola cada año: nada que recordar. El caso típico: una agencia que en festivos envía la programación del domingo. Una excepción escrita a mano para el mismo día siempre tiene prioridad. Las ejecuciones manuales no cambian. La regla vale después de Guardar."
+ ],
+ "Date rosse per più task": [
+  "Red days for several tasks",
+  "Fechas rojas para varias tareas"
+ ],
+ "Regola per le date rosse applicata a {n} task.": [
+  "Red-days rule applied to {n} tasks.",
+  "Regla de fechas rojas aplicada a {n} tareas."
+ ],
+ "Dettagli": [
+  "Details",
+  "Detalles"
+ ],
+ "Date rosse (festività)": [
+  "Red days (public holidays)",
+  "Fechas rojas (festivos)"
+ ],
+ "Le agenzie nelle feste mandano il palinsesto della domenica. Qui scegli il calendario; poi, in ogni task, \"Date rosse\" dice cosa fare. L'app ti avvisa con anticipo (anche per chiedere alle agenzie cosa faranno) su email, Telegram, notifica del computer e banner nell'app.": [
+  "On holidays agencies send their Sunday schedule. Choose the calendar here; then, in each task, \"Red days\" says what to do. The app warns you in advance (also to ask the agencies what they will do) by email, Telegram, a computer notification and a banner in the app.",
+  "En festivos las agencias envían la programación del domingo. Aquí eliges el calendario; luego, en cada tarea, \"Fechas rojas\" dice qué hacer. La app te avisa con antelación (también para preguntar a las agencias qué harán) por correo, Telegram, notificación del ordenador y un aviso en la app."
+ ],
+ "Calendario": [
+  "Calendar",
+  "Calendario"
+ ],
+ "Automatico (dalla lingua dell'app)": [
+  "Automatic (from the app language)",
+  "Automático (según el idioma de la app)"
+ ],
+ "Italia": [
+  "Italy",
+  "Italia"
+ ],
+ "Spagna": [
+  "Spain",
+  "España"
+ ],
+ "Nessuno (solo le mie date)": [
+  "None (only my days)",
+  "Ninguno (solo mis fechas)"
+ ],
+ "Avvisami con anticipo di (giorni)": [
+  "Warn me in advance (days)",
+  "Avisarme con antelación de (días)"
+ ],
+ "Avvisi attivi per le date rosse": [
+  "Notices on for red days",
+  "Avisos activados para las fechas rojas"
+ ],
+ "Ripeti l'avviso il giorno prima": [
+  "Repeat the notice the day before",
+  "Repetir el aviso el día anterior"
+ ],
+ "Giorni del calendario": [
+  "Days of the calendar",
+  "Días del calendario"
+ ],
+ "Le mie date (patrono, giorni di chiusura…)": [
+  "My days (patron saint, closing days…)",
+  "Mis fechas (patrón, días de cierre…)"
+ ],
+ "Nome (facoltativo)": [
+  "Name (optional)",
+  "Nombre (opcional)"
+ ],
+ "es. Sant'Ambrogio": [
+  "e.g. patron saint's day",
+  "p. ej. día del patrón"
+ ],
+ "Ogni anno": [
+  "Every year",
+  "Cada año"
+ ],
+ "+ Aggiungi data": [
+  "+ Add day",
+  "+ Añadir fecha"
+ ],
+ "Invia avviso di prova": [
+  "Send a test notice",
+  "Enviar aviso de prueba"
+ ],
+ "L'avviso di prova usa la prossima data rossa e il testo vero, su tutti i canali attivi; non conta come avviso già dato.": [
+  "The test notice uses the next red day and the real text, on every channel that is on; it does not count as a notice already given.",
+  "El aviso de prueba usa la próxima fecha roja y el texto real, en todos los canales activos; no cuenta como aviso ya enviado."
+ ],
+ "Nessun giorno: il calendario è \"nessuno\".": [
+  "No days: the calendar is \"none\".",
+  "Ningún día: el calendario es \"ninguno\"."
+ ],
+ "ogni anno": [
+  "every year",
+  "cada año"
+ ],
+ "Nessuna data tua.": [
+  "None of your own days yet.",
+  "Todavía ninguna fecha tuya."
+ ],
+ "Scegli una data.": [
+  "Pick a date.",
+  "Elige una fecha."
+ ],
+ "Nessuna data rossa in calendario.": [
+  "No red day in the calendar.",
+  "Ninguna fecha roja en el calendario."
+ ],
+ "Avviso di prova inviato ({date}).": [
+  "Test notice sent ({date}).",
+  "Aviso de prueba enviado ({date})."
+ ],
+ "Data": [
+  "Date",
+  "Fecha"
  ]
 };
 

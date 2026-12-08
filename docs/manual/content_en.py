@@ -9,6 +9,7 @@ EN = dict(manual="User manual", version="Version", license="MIT License © 2026 
 <li><b>Actions</b> before and after the download: folder cleanup, renaming of existing files, running programs or scripts, moving, opening, notifications.</li>
 <li><b>Automatic retries</b> on error, <b>waiting for a file that is published late</b> (chapter 13.1) and alerts by <b>email</b> and <b>Telegram</b>; periodic summary report.</li>
 <li><b>Calendar exceptions</b>: skip a day, or make it follow the schedules of another weekday (chapter 8.6).</li>
+<li><b>Red days</b>: the app knows the public holidays, applies the Sunday timetable (or skips) to the tasks you choose and warns you days in advance (chapter 8.7).</li>
 <li><b>Dashboard</b> with statistics and charts, colour-coded categories, history, log files.</li>
 <li>Interface in <b>Italian, English and Spanish</b>, light and dark theme, customisable date and time formats.</li>
 <li><b>Guided updates</b>: the app flags new versions and downloads and verifies the right installer, without installing anything without your say-so.</li>
@@ -134,8 +135,20 @@ EN = dict(manual="User manual", version="Version", license="MIT License © 2026 
 <tr><td><b>Treat as another weekday</b></td><td>the day follows the schedules of that weekday. Example: a news agency applies its Sunday timetable on a Wednesday holiday; with <i>Treat as Sunday</i> the "Mon–Fri" schedules stay quiet and the weekend ones run (so keep a weekday and a weekend schedule, each with its own times). A cron expression gives, on that day, the times it has on the nearest day with that weekday of the same week.</td></tr></table>
 <ul>
 <li><b>Several tasks at once:</b> <i>Apply to several tasks…</i> adds the same exception to the tasks you tick, or to a whole category with one click. Each task keeps its own copy, which you can change or remove on its own.</li>
-<li>Holidays are entered <b>by hand</b>: they differ from country to country and not every holiday changes the downloads.</li>
+<li>Holidays can be entered <b>by hand</b> here, or followed automatically with the <i>Red days</i> rule (chapter 8.7): they differ from country to country and not every agency changes its downloads.</li>
 <li>A skipped day appears as <i>skipped (exception)</i> in the recent activity, with a <i>Skipped today</i> label on the task; it is not a failure: no alert, no error in the statistics or in the summary report. The file name still uses the real date. Manual runs and one-off schedules are not affected; every-N-minutes schedules stop on skipped days and are not moved by <i>Treat as</i>.</li>
+</ul>
+<h3>8.7 Red days (public holidays)</h3>
+<p>On holidays an agency usually sends its Sunday timetable. Instead of remembering it every time, let the app follow the calendar:</p>
+<ol>
+<li>In <i>Settings → Alerts → Red days</i> choose the <b>calendar</b>: Italy or Spain (computed for every year, Easter included), <i>Automatic</i> (from the app language) or <i>None</i> to use only your own days. Untick the days that do not matter to you and add <b>your own days</b> (a patron saint, a closing day), one-off or every year.</li>
+<li>In each task, the <b>Red days</b> card (below the schedules) says what the task does on those days: <i>No rule</i> (the day's own timetable), <i>Follow the timetable of another weekday</i> (usually Sunday) or <i>Skip</i>. <i>Apply to several tasks…</i> gives the same rule to a whole category with one click: useful when only one agency follows the holidays and the others do not.</li>
+<li>That is all: every year the task follows the calendar by itself. A <b>calendar exception written by hand</b> for the same day always wins over the rule (an agency that is closed on a day the calendar does not know, or that does not follow the holiday this time).</li>
+</ol>
+<p><b>Advance notice.</b> Some days before each red day (7 by default; and once more the day before) the app writes to you by <b>email, Telegram, a computer notification and a banner in the app</b>, so it also works on a machine nobody looks at. The message says which tasks already follow the Sunday timetable (or skip), and which tasks have a download that day and no rule: <b>the reminder to ask those agencies what they will do</b>. Each channel is told only once per red day, and tried again later if it failed. A holiday that falls on a Sunday is not announced (unless a task skips holidays). <i>Send a test notice</i> in the settings sends the real text for the next red day without counting as given.</p>
+<ul>
+<li>A task that follows the calendar shows <i>Today as Sunday</i> (or <i>Skipped today</i>) in the list, and the history notes the schedules that did not run, as for any exception. Manual runs and one-off schedules are not affected.</li>
+<li>Only the country calendars listed are built in; other countries: choose <i>None</i> and add your own days.</li>
 </ul>
 <div class="note">Schedules do not catch up on past times: if the app is off at the scheduled time, that download is not run. Turn on <b>"Warn at startup if schedules were missed"</b> (Settings → Reliability) to be told about it.</div>
 """, True),
@@ -326,7 +339,8 @@ EN = dict(manual="User manual", version="Version", license="MIT License © 2026 
 <tr><td>"No new file: the latest one that matches…"</td><td>A name with <code>*</code> found only the file taken last time: the new one has not been published yet. Nothing to fix: the wait window and the retries keep trying. "No file matches" means the folder holds nothing with that pattern: check the pattern and the folder.</td></tr>
 <tr><td>FTP: "550 file not found"</td><td>Read the message: it shows the login folder and the files present; fix the path or wait for the file to be published. Remember the double slash for absolute paths.</td></tr>
 <tr><td>The downloaded file is an error page, or the file is published late</td><td>Turn on "Waiting for the file" in the task (chapter 13.1): empty files, too small ones and web pages are tried again until the window is over. Or turn on "Check that the downloaded file isn't too small" in Settings.</td></tr>
-<tr><td>A download did not run on a holiday</td><td>Look at the <i>Calendar exceptions</i> of the task (chapter 8.6) and at the <i>skipped (exception)</i> note in the recent activity.</td></tr>
+<tr><td>A download did not run on a holiday</td><td>Look at the <i>Red days</i> and <i>Calendar exceptions</i> cards of the task (chapters 8.6 and 8.7) and at the <i>skipped (exception)</i> note in the recent activity.</td></tr>
+<tr><td>A download ran on a holiday with the weekday timetable</td><td>The task has no <i>Red days</i> rule, or the day is not in the calendar (Settings → Alerts → Red days). Add the rule to the task, or a calendar exception for that day.</td></tr>
 <tr><td>Passwords disappeared after a transfer</td><td>They are tied to the user and the computer: enter them again.</td></tr>
 <tr><td>Email/Telegram not arriving</td><td>Use the test buttons in Settings and check the error message.</td></tr>
 <tr><td>Downloads running twice</td><td>Two copies of the app are probably open (old and new): close the one you do not need with "Quit".</td></tr>

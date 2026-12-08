@@ -3,6 +3,7 @@ import { runTask, isTaskRunning } from './downloader.js';
 import { notifier } from './services.js';
 import { M, dateLocale } from './i18n.js';
 import { dayKey, ruleForDay } from './exceptions.js';
+import { taskExceptions } from './holidays.js';
 import { checkSchedule, skippedByException, friendlyOccurrencesBetween, upcomingOccurrencesForSchedule } from './scheduling.js';
 
 export { upcomingOccurrencesForSchedule, lastScheduledOccurrence, recentOccurrences, nextRunForTask } from './scheduling.js';
@@ -21,7 +22,7 @@ export function findMissedOccurrences(tasks, now) {
     for (const schedule of task.schedules || []) {
       if (schedule.enabled === false) continue;
       if (schedule.type !== 'cron' || schedule.cronMode === 'advanced' || !schedule.lastFired) continue;
-      const occurrences = friendlyOccurrencesBetween(schedule, new Date(schedule.lastFired), now, task.exceptions || []);
+      const occurrences = friendlyOccurrencesBetween(schedule, new Date(schedule.lastFired), now, taskExceptions(task, now));
       if (occurrences.length > 1) {
         missed.push({
           taskId: task.id,
@@ -42,7 +43,7 @@ function noteSkipped(task, now, schedule) {
   if (skipNoted.has(key)) return;
   skipNoted.add(key);
   if (skipNoted.size > 2000) skipNoted.clear();
-  const rule = ruleForDay(task.exceptions, now);
+  const rule = ruleForDay(taskExceptions(task, now), now);
   const text = rule?.mode === 'treat'
     ? M('Giorno trattato come {weekday}: la pianificazione "{name}" non gira oggi (eccezione di calendario).', { weekday: new Date(2024, 0, 7 + rule.treatAs).toLocaleDateString(dateLocale(), { weekday: 'long' }), name: schedule.label || schedule.type })
     : M('Download saltato: oggi c\'è un\'eccezione di calendario{note}.', { note: rule?.note ? ` (${rule.note})` : '' });
@@ -55,7 +56,7 @@ async function tick() {
   const tasks = getTasks();
   for (const task of tasks) {
     if (!task.enabled) continue;
-    const ex = task.exceptions || [];
+    const ex = taskExceptions(task, now);
     let dueSchedule = null;
     let dueFiredAt = null;
     let changed = false;
@@ -139,7 +140,7 @@ export function computeQueue(tasks, limit = 20) {
   for (const task of tasks) {
     if (!task.enabled) continue;
     for (const schedule of task.schedules || []) {
-      for (const time of upcomingOccurrencesForSchedule(schedule, now, limit, task.exceptions || [])) {
+      for (const time of upcomingOccurrencesForSchedule(schedule, now, limit, taskExceptions(task, now))) {
         if (time > now) {
           items.push({
             taskId: task.id,
