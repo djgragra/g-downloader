@@ -1,6 +1,7 @@
 // The settings of the app, their defaults and one function that validates them. Everything that comes from
 // outside (the saved file of an older version, an imported backup) goes through `sanitizeSettings`, so the
 // rest of the app never meets an unchecked value. Electron-free: it can be tested.
+import { defaultHolidaySettings, sanitizeHolidaySettings } from './holidays.js';
 export const EMAIL_RE = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
 export const MAX_EMAIL_RECIPIENTS = 20;
 export const MAX_TELEGRAM_RECIPIENTS = 20;
@@ -36,6 +37,7 @@ export function defaults(platform = process.platform) {
     reportFrequency: 'off', // 'off' | 'daily' | 'weekly'
     reportHour: 7,
     categoryColors: {},
+    holidays: defaultHolidaySettings(), // the red calendar: country, days to leave out, own days, notice (src/holidays.js)
     notifications: {
       desktop: true,
       telegram: { enabled: false, botToken: '', recipients: [] },
@@ -137,6 +139,8 @@ export function sanitizeSettings(raw, base = defaults()) {
   if ('reportFrequency' in r) set('reportFrequency', oneOf(r.reportFrequency, ['off', 'daily', 'weekly'], s.reportFrequency));
   if ('reportHour' in r) set('reportHour', int(r.reportHour, s.reportHour, 0, 23));
   if ('categoryColors' in r) set('categoryColors', sanitizeCategoryColors(r.categoryColors));
+  if ('holidays' in r) set('holidays', sanitizeHolidaySettings(r.holidays, s.holidays));
+  else s.holidays = sanitizeHolidaySettings(s.holidays, s.holidays);
   if ('notifications' in r) set('notifications', sanitizeNotifications(r.notifications, s.notifications));
   else s.notifications = sanitizeNotifications(s.notifications, s.notifications);
   // not editable in the interface: anything that is not this app's own repository is reset

@@ -463,7 +463,7 @@ async function refreshSidebar() {
 function exceptionToday(task) {
   const d = new Date();
   const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const list = (task.exceptions || []).filter((ex) => ex.from <= k && k <= ex.to);
+  const list = [...(task.exceptions || []), ...(task.autoExceptions || [])].filter((ex) => ex.from <= k && k <= ex.to);
   return list.find((ex) => ex.mode === 'skip') || list[0] || null;
 }
 
@@ -702,6 +702,8 @@ async function selectTask(id) {
   state.mode = 'task';
   state.selectedId = id;
   state.editing = await window.api.tasks.get(id);
+  state.editing.holidays ||= { mode: 'off', treatAs: 0 };
+  await loadHolidayList();
   renderSidebar();
   renderEditor();
 }
@@ -1318,6 +1320,170 @@ function renderWaitWindow(t, sourceType) {
       }`;
 }
 
+
+// ---------- red calendar ("date rosse") ----------
+// What the task does on the public holidays of the calendar chosen in Settings → Alerts. Saved with the task; the exceptions
+// written by hand for the same day always win.
+const holidayCache = { list: null };
+async function loadHolidayList() {
+  holidayCache.list = await window.api.holidays.list();
+  return holidayCache.list;
+}
+
+function holidayRuleText(rule, dateKey) {
+  const r = rule || { mode: 'off', treatAs: 0 };
+  if (r.mode === 'treat') return L('segue gli orari di {weekday}', { weekday: weekdayName(r.treatAs ?? 0) });
+  if (r.mode === 'skip') return L('non scarica');
+  return L('nessuna regola: orari del giorno');
+}
+
+function renderHolidaysCard(t) {
+  const r = t.holidays || { mode: 'off', treatAs: 0 };
+  const list = (holidayCache.list || []).slice(0, 6);
+  const manualOn = (d) => (t.exceptions || []).some((ex) => ex.from <= d && d <= ex.to);
+  return `
+    <div class="card">
+      <h3>${L("Date rosse")} <span class="hint">${L("— cosa fa questo task nelle festività del calendario (Impostazioni → Avvisi → Date rosse)")}</span></h3>
+      <div class="field-grid">
+        <div class="field"><label>${L("Nelle date rosse")}</label>
+          <select id="hol-mode">
+            <option value="off" ${r.mode === 'off' ? 'selected' : ''}>${L("Nessuna regola (orari del giorno)")}</option>
+            <option value="treat" ${r.mode === 'treat' ? 'selected' : ''}>${L("Segui gli orari di un altro giorno (palinsesto festivo)")}</option>
+            <option value="skip" ${r.mode === 'skip' ? 'selected' : ''}>${L("Salta: non scaricare")}</option>
+          </select></div>
+        <div class="field" id="hol-treat-wrap" style="${r.mode === 'treat' ? '' : 'display:none'}"><label>${L("Segui gli orari di")}</label>
+          <select id="hol-treat">${WEEKDAY_ORDER.map((d) => `<option value="${d}" ${d === (r.treatAs ?? 0) ? 'selected' : ''}>${escapeHtml(weekdayName(d))}</option>`).join('')}</select></div>
+      </div>
+      ${
+        list.length
+          ? `<div id="hol-next">${list
+              .map((h) => `<div class="exception-row"><span class="exception-text">${escapeHtml(dayLabel2(h.date))} — ${escapeHtml(h.name || L('giorno festivo'))} · ${escapeHtml(manualOn(h.date) ? L('eccezione manuale: vince su questa regola') : holidayRuleText(r, h.date))}</span></div>`)
+              .join('')}</div>`
+          : `<div class="hint">${L("Nessuna data rossa in calendario: scegli il paese in Impostazioni → Avvisi → Date rosse.")}</div>`
+      }
+      <div class="btn-row"><button class="btn btn-sm" id="btn-apply-holidays" title="${escapeHtml(L("Dà la stessa regola a più task, scelti a mano o per categoria"))}">${L("Applica a più task…")}</button></div>
+      <div class="hint">${L("Con una regola, il task segue da solo il calendario ogni anno: niente da ricordare. Il caso tipico: un'agenzia che nelle feste manda il palinsesto della domenica. Un'eccezione scritta a mano per lo stesso giorno ha sempre la precedenza. Le esecuzioni manuali non cambiano. La regola vale dopo Salva.")}</div>
+    </div>`;
+}
+
+function bindHolidaysCard() {
+  const mode = document.getElementById('hol-mode');
+  if (!mode) return;
+  const treat = document.getElementById('hol-treat');
+  const sync = () => {
+    state.editing.holidays = { mode: mode.value, treatAs: Number(treat.value) };
+    document.getElementById('hol-treat-wrap').style.display = mode.value === 'treat' ? '' : 'none';
+    const rows = document.getElementById('hol-next');
+    if (rows) renderEditor();
+  };
+  mode.addEventListener('change', sync);
+  treat.addEventListener('change', sync);
+  document.getElementById('btn-apply-holidays')?.addEventListener('click', openApplyHolidays);
+}
+
+// the same red-calendar rule for several tasks, picked one by one or by category
+function openApplyHolidays() {
+  const byCat = new Map();
+  for (const t of state.tasks) {
+    const c = (t.category || '').trim();
+    if (!byCat.has(c)) byCat.set(c, []);
+    byCat.get(c).push(t);
+  }
+  const cats = [...byCat.keys()].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)));
+  const cur = state.editing?.holidays || { mode: 'treat', treatAs: 0 };
+  openModal(`
+    <h3>${escapeHtml(L('Date rosse per più task'))}</h3>
+    <div class="field-grid">
+      <div class="field"><label>${L("Nelle date rosse")}</label>
+        <select id="bh-mode">
+          <option value="treat" ${cur.mode !== 'skip' && cur.mode !== 'off' ? 'selected' : ''}>${L("Segui gli orari di un altro giorno (palinsesto festivo)")}</option>
+          <option value="skip" ${cur.mode === 'skip' ? 'selected' : ''}>${L("Salta: non scaricare")}</option>
+          <option value="off" ${cur.mode === 'off' ? 'selected' : ''}>${L("Nessuna regola (orari del giorno)")}</option>
+        </select></div>
+      <div class="field" id="bh-treat-wrap"><label>${L("Segui gli orari di")}</label>
+        <select id="bh-treat">${WEEKDAY_ORDER.map((d) => `<option value="${d}" ${d === (cur.treatAs ?? 0) ? 'selected' : ''}>${escapeHtml(weekdayName(d))}</option>`).join('')}</select></div>
+    </div>
+    <h4 class="settings-sub">${escapeHtml(L('Task a cui applicarla'))}</h4>
+    <div class="apply-list">
+      ${cats
+        .map(
+          (c) => `<div class="apply-group">
+            <label class="toggle"><input type="checkbox" data-apply-cat="${escapeHtml(c)}" /> <b>${escapeHtml(c || L('Senza categoria'))}</b></label>
+            ${byCat.get(c).map((t) => `<label class="toggle apply-task"><input type="checkbox" data-apply-task="${t.id}" data-cat="${escapeHtml(c)}" ${t.id === state.editing?.id ? 'checked' : ''} /> ${escapeHtml(t.name)}</label>`).join('')}
+          </div>`
+        )
+        .join('')}
+    </div>
+    <div class="hint" id="bh-result"></div>
+    <div class="btn-row"><button class="btn btn-primary" id="bh-apply">${escapeHtml(L('Applica'))}</button><button class="btn" data-close-app-modal>${escapeHtml(L('Annulla'))}</button></div>`);
+  const box = document.getElementById('app-modal-box');
+  const modeSel = document.getElementById('bh-mode');
+  const showTreat = () => (document.getElementById('bh-treat-wrap').style.display = modeSel.value === 'treat' ? '' : 'none');
+  modeSel.addEventListener('change', showTreat);
+  showTreat();
+  box.querySelectorAll('[data-apply-cat]').forEach((el) =>
+    el.addEventListener('change', () => box.querySelectorAll(`[data-apply-task][data-cat="${CSS.escape(el.dataset.applyCat)}"]`).forEach((c) => (c.checked = el.checked)))
+  );
+  document.getElementById('bh-apply').addEventListener('click', async () => {
+    const out = document.getElementById('bh-result');
+    const ids = [...box.querySelectorAll('[data-apply-task]:checked')].map((c) => c.dataset.applyTask);
+    if (!ids.length) {
+      out.style.color = 'var(--err)';
+      out.textContent = L('Scegli almeno un task.');
+      return;
+    }
+    const rule = { mode: modeSel.value, treatAs: Number(document.getElementById('bh-treat').value) };
+    const res = await window.api.holidays.apply(ids, rule);
+    if (!res.ok) {
+      out.style.color = 'var(--err)';
+      out.textContent = res.error || 'error';
+      return;
+    }
+    await loadTasks();
+    await refreshSidebar();
+    await refreshQueue();
+    if (state.editing && ids.includes(state.editing.id)) {
+      const fresh = await window.api.tasks.get(state.editing.id);
+      if (fresh) state.editing.holidays = fresh.holidays;
+    }
+    closeModal();
+    if (state.mode === 'task') renderEditor();
+    alert(L('Regola per le date rosse applicata a {n} task.', { n: res.count }));
+  });
+}
+
+// the banner of the next red day (the same text as the email and Telegram notice)
+async function paintHolidayBanner(info) {
+  const old = document.getElementById('holiday-banner');
+  if (!info) {
+    old?.remove();
+    return;
+  }
+  let bar = old;
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'holiday-banner';
+    bar.className = 'update-banner';
+    document.querySelector('.main').prepend(bar);
+  }
+  const lines = String(info.body || '').split('\n');
+  bar.innerHTML = `
+    <div class="update-banner-main">
+      <span class="update-banner-text">📅 ${escapeHtml(lines[0] || info.title)}</span>
+      <button class="btn btn-sm" data-hol="more">${escapeHtml(L('Dettagli'))}</button>
+      <button class="btn btn-sm" data-hol="dismiss" title="${escapeHtml(L('Nascondi'))}">×</button>
+    </div>
+    <div class="update-notes" id="holiday-banner-more" style="display:none;white-space:pre-line">${escapeHtml(lines.slice(1).join('\n').trim())}</div>`;
+  bar.querySelector('[data-hol="more"]').addEventListener('click', () => {
+    const more = document.getElementById('holiday-banner-more');
+    more.style.display = more.style.display === 'none' ? '' : 'none';
+  });
+  bar.querySelector('[data-hol="dismiss"]').addEventListener('click', async () => {
+    await window.api.holidays.dismiss(info.date);
+    bar.remove();
+  });
+}
+
 // ---------- calendar exceptions ----------
 const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
@@ -1803,6 +1969,7 @@ function renderEditor() {
       <button class="btn btn-sm" id="btn-add-schedule">${escapeHtml(tr('addSchedule'))}</button>
     </div>
 
+    ${renderHolidaysCard(t)}
     ${renderExceptionsCard(t)}
 
     <div class="card">
@@ -1954,6 +2121,7 @@ function settingsAlertsHtml(s) {
   const telegram = s.notifications?.telegram || {};
   const recipients = Array.isArray(telegram.recipients) ? telegram.recipients : [];
   return `
+    ${settingsHolidaysHtml(s)}
     <div class="card">
       <h3>${L("Report e log")}</h3>
       <div class="field-grid">
@@ -2281,7 +2449,133 @@ function bindCategoriesTab(root) {
   );
 }
 
+
+// Settings → Alerts → Date rosse: the calendar, the days to leave out, the user's own days and the advance notice.
+const holidaysUi = { catalog: [], upcoming: [] };
+function settingsHolidaysHtml(s) {
+  const h = s.holidays || {};
+  const notice = h.notice || {};
+  const country = h.country || 'auto';
+  return `
+    <div class="card" id="holidays-card">
+      <h3>${L("Date rosse (festività)")}</h3>
+      <div class="hint">${L("Le agenzie nelle feste mandano il palinsesto della domenica. Qui scegli il calendario; poi, in ogni task, \"Date rosse\" dice cosa fare. L'app ti avvisa con anticipo (anche per chiedere alle agenzie cosa faranno) su email, Telegram, notifica del computer e banner nell'app.")}</div>
+      <div class="field-grid">
+        <div class="field"><label>${L("Calendario")}</label>
+          <select id="hol-country">
+            <option value="auto" ${country === 'auto' ? 'selected' : ''}>${L("Automatico (dalla lingua dell'app)")}</option>
+            <option value="IT" ${country === 'IT' ? 'selected' : ''}>${L("Italia")}</option>
+            <option value="ES" ${country === 'ES' ? 'selected' : ''}>${L("Spagna")}</option>
+            <option value="none" ${country === 'none' ? 'selected' : ''}>${L("Nessuno (solo le mie date)")}</option>
+          </select></div>
+        <div class="field"><label>${L("Avvisami con anticipo di (giorni)")}</label>
+          <input type="number" min="1" max="60" id="hol-days" value="${notice.daysBefore ?? 7}" /></div>
+      </div>
+      ${toggleRow('hol-notice', L("Avvisi attivi per le date rosse"), notice.enabled !== false, 'data-hol-toggle')}
+      ${toggleRow('hol-daybefore', L("Ripeti l'avviso il giorno prima"), notice.dayBefore !== false, 'data-hol-toggle')}
+      <h4 class="settings-sub">${L("Giorni del calendario")}</h4>
+      <div id="hol-catalog"></div>
+      <h4 class="settings-sub">${L("Le mie date (patrono, giorni di chiusura…)")}</h4>
+      <div id="hol-custom"></div>
+      <div class="field-grid">
+        <div class="field"><label>${L("Data")}</label><input type="date" id="hol-c-date" /></div>
+        <div class="field"><label>${L("Nome (facoltativo)")}</label><input type="text" id="hol-c-name" maxlength="80" placeholder="${escapeHtml(L("es. Sant'Ambrogio"))}" /></div>
+        <div class="field span-2"><label class="toggle"><input type="checkbox" id="hol-c-yearly" checked /> ${L("Ogni anno")}</label></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-sm" id="hol-c-add">${L("+ Aggiungi data")}</button>
+        <button class="btn btn-sm" id="hol-test">${L("Invia avviso di prova")}</button>
+        <span class="hint" id="hol-test-out"></span>
+      </div>
+      <div class="hint">${L("L'avviso di prova usa la prossima data rossa e il testo vero, su tutti i canali attivi; non conta come avviso già dato.")}</div>
+    </div>`;
+}
+
+async function bindHolidaysSettings(root) {
+  const card = root.querySelector('#holidays-card');
+  if (!card) return;
+  const patch = async (fn) => {
+    const cur = JSON.parse(JSON.stringify(state.settings.holidays || {}));
+    cur.notice ||= {};
+    fn(cur);
+    await patchSettings({ holidays: cur });
+  };
+  const paint = async () => {
+    holidaysUi.catalog = await window.api.holidays.catalog();
+    const cust = state.settings.holidays?.custom || [];
+    const catEl = document.getElementById('hol-catalog');
+    if (catEl) {
+      catEl.innerHTML = holidaysUi.catalog.length
+        ? holidaysUi.catalog.map((d) => `<label class="toggle apply-task"><input type="checkbox" data-hol-day="${escapeHtml(d.id)}" ${d.removed ? '' : 'checked'} /> ${escapeHtml(dayLabel2(d.date))} — ${escapeHtml(d.name)}</label>`).join('')
+        : `<div class="hint">${L("Nessun giorno: il calendario è \"nessuno\".")}</div>`;
+      catEl.querySelectorAll('[data-hol-day]').forEach((el) =>
+        el.addEventListener('change', async () => {
+          await patch((h) => {
+            const set = new Set(h.removed || []);
+            if (el.checked) set.delete(el.dataset.holDay);
+            else set.add(el.dataset.holDay);
+            h.removed = [...set];
+          });
+        })
+      );
+    }
+    const cuEl = document.getElementById('hol-custom');
+    if (cuEl) {
+      cuEl.innerHTML = cust.length
+        ? cust.map((c, i) => `<div class="exception-row"><span class="exception-text">${escapeHtml(c.date.length === 5 ? c.date.split('-').reverse().join('/') + ' · ' + L('ogni anno') : dayLabel2(c.date))}${c.name ? ' — ' + escapeHtml(c.name) : ''}</span><button type="button" class="btn btn-xs" data-hol-del="${i}" title="${escapeHtml(L('Rimuovi'))}">✕</button></div>`).join('')
+        : `<div class="hint">${L("Nessuna data tua.")}</div>`;
+      cuEl.querySelectorAll('[data-hol-del]').forEach((el) =>
+        el.addEventListener('click', async () => {
+          await patch((h) => h.custom.splice(Number(el.dataset.holDel), 1));
+          renderSettings();
+        })
+      );
+    }
+  };
+  onSettings('hol-country', 'change', async (e) => {
+    await patch((h) => (h.country = e.target.value));
+    renderSettings();
+  });
+  onSettings('hol-days', 'change', (e) => patch((h) => (h.notice.daysBefore = Math.min(60, Math.max(1, Number(e.target.value) || 7)))));
+  card.querySelectorAll('[data-hol-toggle]').forEach((el) =>
+    el.addEventListener('click', async () => {
+      const on = !el.classList.contains('on');
+      await patch((h) => {
+        if (el.dataset.holToggle === 'hol-notice') h.notice.enabled = on;
+        else h.notice.dayBefore = on;
+      });
+      renderSettings();
+    })
+  );
+  onSettings('hol-c-add', 'click', async () => {
+    const date = document.getElementById('hol-c-date').value;
+    if (!date) {
+      alert(L('Scegli una data.'));
+      return;
+    }
+    const yearly = document.getElementById('hol-c-yearly').checked;
+    const name = document.getElementById('hol-c-name').value.trim();
+    await patch((h) => (h.custom = [...(h.custom || []), { date: yearly ? date.slice(5) : date, name }]));
+    renderSettings();
+  });
+  onSettings('hol-test', 'click', async () => {
+    const out = document.getElementById('hol-test-out');
+    out.textContent = '…';
+    const r = await window.api.holidays.testNotice();
+    if (!r.ok) {
+      out.style.color = 'var(--err)';
+      out.textContent = L('Nessuna data rossa in calendario.');
+      return;
+    }
+    const bad = Object.entries(r.results || {}).filter(([, v]) => !v.ok);
+    out.style.color = bad.length ? 'var(--err)' : 'var(--ok)';
+    out.textContent = bad.length ? bad.map(([k, v]) => `${k}: ${v.error}`).join(' | ') : L('Avviso di prova inviato ({date}).', { date: r.date });
+  });
+  await paint();
+}
+
 function bindAlertsTab(root) {
+  bindHolidaysSettings(root);
   async function patchNotifications(path, value) {
     const notifications = JSON.parse(JSON.stringify(state.settings.notifications || {}));
     setPath(notifications, path, value);
@@ -2640,7 +2934,7 @@ function bindEditorEvents() {
       }
       box.style.display = 'block';
       box.innerHTML = `<div class="hint">${L("Calcolo in corso…")}</div>`;
-      const times = await window.api.schedules.preview(state.editing.schedules[idx], state.editing.exceptions || []);
+      const times = await window.api.schedules.preview(state.editing.schedules[idx], state.editing.exceptions || [], state.editing.holidays || null);
       box.innerHTML = times.length
         ? `<div class="hint">${L("Prossime occorrenze:")}</div><ul class="cron-help-examples">${times
             .map((t) => `<li>${escapeHtml(new Date(t).toLocaleDateString(nameLocale(), { weekday: 'short' }) + ' ' + fmtDate(t))}</li>`)
@@ -2683,6 +2977,7 @@ function bindEditorEvents() {
     });
   });
 
+  bindHolidaysCard();
   bindExceptionForm('ex');
   const addExceptionBtn = document.getElementById('btn-add-exception');
   if (addExceptionBtn)
@@ -3418,6 +3713,8 @@ function initGlobalUI() {
   });
   window.api.on.updateAvailable((info) => showUpdateBanner(info));
   window.api.on.updateProgress(onUpdateProgress);
+  window.api.on.holidayBanner(paintHolidayBanner);
+  window.api.holidays.banner().then(paintHolidayBanner);
   // buttons in the bar and in Settings share the same actions
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-upd]');

@@ -9,6 +9,7 @@ ES = dict(manual="Manual de usuario", version="Versión", license="Licencia MIT 
 <li><b>Acciones</b> antes y después de la descarga: limpieza de carpetas, cambio de nombre de los archivos existentes, ejecución de programas o scripts, mover, abrir, notificaciones.</li>
 <li><b>Reintentos automáticos</b> en caso de error, <b>espera de un archivo que se publica tarde</b> (capítulo 13.1) y avisos por <b>correo electrónico</b> y <b>Telegram</b>; informe resumen periódico.</li>
 <li><b>Excepciones de calendario</b>: omitir un día o hacer que siga las programaciones de otro día de la semana (capítulo 8.6).</li>
+<li><b>Fechas rojas</b>: la app conoce los festivos, aplica la programación del domingo (u omite) a las tareas que elijas y te avisa con días de antelación (capítulo 8.7).</li>
 <li><b>Panel</b> con estadísticas y gráficos, categorías con colores, historial, archivos de registro.</li>
 <li>Interfaz en <b>italiano, inglés y español</b>, tema claro y oscuro, formatos de fecha y hora personalizables.</li>
 <li><b>Actualizaciones guiadas</b>: la app avisa de las versiones nuevas y descarga y verifica el instalador correcto, sin instalar nada sin tu consentimiento.</li>
@@ -134,8 +135,20 @@ ES = dict(manual="Manual de usuario", version="Versión", license="Licencia MIT 
 <tr><td><b>Tratar como otro día de la semana</b></td><td>el día sigue las programaciones de ese día de la semana. Ejemplo: una agencia de noticias aplica su horario de domingo en un miércoles festivo; con <i>Tratar como domingo</i> las programaciones «Lun–Vie» se quedan quietas y se ejecutan las del fin de semana (así que conserva una programación de entre semana y otra de fin de semana, cada una con sus horas). Una expresión cron da, ese día, las horas que tiene en el día más cercano con ese día de la semana de la misma semana.</td></tr></table>
 <ul>
 <li><b>Varias tareas a la vez:</b> <i>Aplicar a varias tareas…</i> añade la misma excepción a las tareas que marques, o a toda una categoría con un clic. Cada tarea conserva su propia copia, que puedes cambiar o quitar por separado.</li>
-<li>Los festivos se introducen <b>a mano</b>: varían de un país a otro y no todos los festivos cambian las descargas.</li>
+<li>Los festivos se pueden introducir <b>a mano</b> aquí, o seguir automáticamente con la regla <i>Fechas rojas</i> (capítulo 8.7): varían de un país a otro y no todas las agencias cambian las descargas.</li>
 <li>Un día omitido aparece como <i>omitido (excepción)</i> en la actividad reciente, con una etiqueta <i>Omitida hoy</i> en la tarea; no es un fallo: ni aviso, ni error en las estadísticas ni en el informe resumen. El nombre del archivo sigue usando la fecha real. Las ejecuciones manuales y las programaciones de una sola vez no se ven afectadas; las programaciones cada N minutos se detienen los días omitidos y <i>Tratar como</i> no las desplaza.</li>
+</ul>
+<h3>8.7 Fechas rojas (festivos)</h3>
+<p>En festivos una agencia suele enviar la programación del domingo. En lugar de acordarte cada vez, deja que la app siga el calendario:</p>
+<ol>
+<li>En <i>Ajustes → Avisos → Fechas rojas</i> elige el <b>calendario</b>: Italia o España (calculados para cada año, Semana Santa incluida), <i>Automático</i> (según el idioma de la app) o <i>Ninguno</i> para usar solo tus fechas. Desmarca los días que no te interesan y añade <b>tus fechas</b> (un patrón, un día de cierre), puntuales o cada año.</li>
+<li>En cada tarea, la tarjeta <b>Fechas rojas</b> (debajo de las programaciones) indica qué hace la tarea esos días: <i>Sin regla</i> (los horarios del propio día), <i>Seguir los horarios de otro día de la semana</i> (normalmente el domingo) u <i>Omitir</i>. <i>Aplicar a varias tareas…</i> da la misma regla a una categoría entera con un clic: útil cuando solo una agencia sigue los festivos y las demás no.</li>
+<li>Y listo: cada año la tarea sigue sola el calendario. Una <b>excepción de calendario escrita a mano</b> para el mismo día siempre prevalece sobre la regla (una agencia cerrada un día que el calendario no conoce, o que esta vez no sigue el festivo).</li>
+</ol>
+<p><b>Aviso con antelación.</b> Unos días antes de cada fecha roja (7 por defecto; y otra vez el día anterior) la app te escribe por <b>correo, Telegram, notificación del ordenador y un aviso en la app</b>, así funciona también en un equipo que nadie mira. El mensaje indica qué tareas ya siguen la programación del domingo (u omiten) y qué tareas tienen una descarga ese día y ninguna regla: <b>el recordatorio para preguntar a esas agencias qué harán</b>. Cada canal se avisa una sola vez por fecha roja, y se reintenta más tarde si falló. Un festivo que cae en domingo no se anuncia (salvo que alguna tarea omita los festivos). <i>Enviar aviso de prueba</i> en los ajustes envía el texto real de la próxima fecha roja sin contarlo como ya enviado.</p>
+<ul>
+<li>Una tarea que sigue el calendario muestra <i>Hoy como domingo</i> (u <i>Omitida hoy</i>) en la lista, y el historial anota las programaciones que no se ejecutaron, como en cualquier excepción. Las ejecuciones manuales y las programaciones puntuales no cambian.</li>
+<li>Solo están incorporados los calendarios de los países indicados; para otros elige <i>Ninguno</i> y añade tus fechas.</li>
 </ul>
 <div class="note">Las programaciones no recuperan horas pasadas: si la app está apagada a la hora programada, esa descarga no se ejecuta. Activa <b>«Avisar al iniciar si se omitieron programaciones»</b> (Ajustes → Fiabilidad) para que te lo diga.</div>
 """, True),
@@ -326,7 +339,8 @@ ES = dict(manual="Manual de usuario", version="Versión", license="Licencia MIT 
 <tr><td>«Ningún archivo nuevo: el último que coincide…»</td><td>Un nombre con <code>*</code> solo encontró el archivo tomado la vez anterior: el nuevo aún no se ha publicado. No hay nada que corregir: la ventana de espera y los reintentos siguen. «Ningún archivo coincide» significa que la carpeta no contiene nada con ese patrón: revisa el patrón y la carpeta.</td></tr>
 <tr><td>FTP: «550 file not found»</td><td>Lee el mensaje: muestra la carpeta de inicio de sesión y los archivos presentes; corrige la ruta o espera a que se publique el archivo. Recuerda la barra doble para las rutas absolutas.</td></tr>
 <tr><td>El archivo descargado es una página de error, o el archivo se publica tarde</td><td>Activa «Esperando el archivo» en la tarea (capítulo 13.1): los archivos vacíos, los demasiado pequeños y las páginas web se reintentan hasta que termina la ventana. O activa «Comprobar que el archivo descargado no sea demasiado pequeño» en Ajustes.</td></tr>
-<tr><td>Una descarga no se ejecutó en un festivo</td><td>Mira las <i>Excepciones de calendario</i> de la tarea (capítulo 8.6) y la nota <i>omitido (excepción)</i> en la actividad reciente.</td></tr>
+<tr><td>Una descarga no se ejecutó en un festivo</td><td>Mira las tarjetas <i>Fechas rojas</i> y <i>Excepciones de calendario</i> de la tarea (capítulos 8.6 y 8.7) y la nota <i>omitido (excepción)</i> en la actividad reciente.</td></tr>
+<tr><td>Una descarga se ejecutó en un festivo con el horario de un día laborable</td><td>La tarea no tiene regla de <i>Fechas rojas</i>, o el día no está en el calendario (Ajustes → Avisos → Fechas rojas). Añade la regla a la tarea, o una excepción de calendario para ese día.</td></tr>
 <tr><td>Las contraseñas han desaparecido tras un traslado</td><td>Están ligadas al usuario y al equipo: vuelve a introducirlas.</td></tr>
 <tr><td>No llegan los correos/Telegram</td><td>Usa los botones de prueba de Ajustes y comprueba el mensaje de error.</td></tr>
 <tr><td>Las descargas se ejecutan dos veces</td><td>Probablemente hay dos copias de la app abiertas (la antigua y la nueva): cierra la que no necesites con «Salir».</td></tr>

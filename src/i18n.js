@@ -652,6 +652,58 @@ const TEXT = {
  "Report giornaliero: {ok} ok, {failed} falliti": [
   "Daily report: {ok} ok, {failed} failed",
   "Informe diario: {ok} correctas, {failed} fallidas"
+ ],
+ "avviso della data rossa non inviato: {message}": [
+  "red-day notice not sent: {message}",
+  "aviso de la fecha roja no enviado: {message}"
+ ],
+ "PROVA": [
+  "TEST",
+  "PRUEBA"
+ ],
+ "… e altri {n}": [
+  "… and {n} more",
+  "… y {n} más"
+ ],
+ "Oggi è una data rossa: {name} ({when}).": [
+  "Today is a red day: {name} ({when}).",
+  "Hoy es una fecha roja: {name} ({when})."
+ ],
+ "giorno festivo": [
+  "public holiday",
+  "día festivo"
+ ],
+ "Domani è una data rossa: {name} ({when}).": [
+  "Tomorrow is a red day: {name} ({when}).",
+  "Mañana es una fecha roja: {name} ({when})."
+ ],
+ "Tra {n} giorni è una data rossa: {name} ({when}).": [
+  "In {n} days it is a red day: {name} ({when}).",
+  "Dentro de {n} días es una fecha roja: {name} ({when})."
+ ],
+ "Seguono gli orari di {weekday} (già impostato):": [
+  "They follow the {weekday} timetable (already set):",
+  "Siguen los horarios del {weekday} (ya configurado):"
+ ],
+ "Non scaricano quel giorno (già impostato):": [
+  "They do not download that day (already set):",
+  "No descargan ese día (ya configurado):"
+ ],
+ "Hanno un download quel giorno e nessuna regola per le date rosse: chiedi alle agenzie cosa faranno.": [
+  "They have a download that day and no red-day rule: ask the agencies what they will do.",
+  "Tienen una descarga ese día y ninguna regla para las fechas rojas: pregunta a las agencias qué harán."
+ ],
+ "Nessun task attivo ha un download previsto quel giorno.": [
+  "No active task has a download scheduled that day.",
+  "Ninguna tarea activa tiene una descarga prevista ese día."
+ ],
+ "Per cambiare qualcosa: apri il task → \"Date rosse\" oppure \"Eccezioni di calendario\".": [
+  "To change something: open the task → \"Red days\" or \"Calendar exceptions\".",
+  "Para cambiar algo: abre la tarea → \"Fechas rojas\" o \"Excepciones de calendario\"."
+ ],
+ "Data rossa: {name} ({date})": [
+  "Red day: {name} ({date})",
+  "Fecha roja: {name} ({date})"
  ]
 };
 

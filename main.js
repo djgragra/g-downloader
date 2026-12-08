@@ -30,7 +30,8 @@ import {
   getCloseHintShown,
   setCloseHintShown,
   hadSettingsFile,
-  settingsFile
+  settingsFile,
+  syncHolidayContext
 } from './src/store.js';
 import { startScheduler, lastScheduledOccurrence, recentOccurrences, nextRunForTask, computeQueue, findMissedOccurrences, upcomingOccurrencesForSchedule } from './src/scheduler.js';
 import { runTaskNow, runningTaskCount, actionsFileInfo, previewTaskActions, previewCleanup, events as downloadEvents } from './src/downloader.js';
@@ -42,7 +43,9 @@ import { addExceptionToTasks, normalizeExceptions } from './src/exceptions.js';
 import { buildSupportInfo } from './src/support.js';
 import { httpFetch } from './src/httpfetch.js';
 import { appendFileLog, pruneOldLogs, getLogDir, getLastError } from './src/filelog.js';
-import { M } from './src/i18n.js';
+import { M, dateLocale } from './src/i18n.js';
+import { createHolidayAlerts } from './src/holiday-alerts.js';
+import { catalogDays, holidayDays, holidayExceptionsFor, mergeExceptions, normalizeTaskHolidays, taskExceptions } from './src/holidays.js';
 import { isTipUrl } from './src/tip.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -311,6 +314,8 @@ app.whenReady().then(() => {
   adoptLegacyUpdateMemory();
   prepareStartupNotice();
   scheduleUpdateChecks();
+  syncHolidayContext();
+  scheduleHolidayChecks();
 
   // Snapshot missed occurrences BEFORE the first scheduler tick runs its catch-up
   // fire and bumps lastFired — otherwise there'd be nothing left to detect as missed.
@@ -343,9 +348,35 @@ app.on('window-all-closed', () => {
   // Keep running in tray: app stays alive until explicit quit from the tray menu.
 });
 
+// ---- red calendar: notices before a red day (src/holiday-alerts.js) ----
+const dayKeyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const holidayAlerts = createHolidayAlerts({
+  getSettings,
+  getTasks,
+  state: { isNoticeTold: (k, c) => getAlertState().isNoticeTold(k, c), markNoticeTold: (k, c) => getAlertState().markNoticeTold(k, c) },
+  t: M,
+  log: (message, level = 'info') => appendFileLog({ taskId: 'SISTEMA', level, message }),
+  desktop: ({ title, body }) => {
+    if (Notification.isSupported()) new Notification({ title, body }).show();
+  },
+  locale: dateLocale
+});
+async function runHolidayCheck() {
+  try {
+    await holidayAlerts.check(new Date());
+    send('event:holiday-banner', holidayAlerts.banner(new Date()));
+  } catch (err) {
+    appendFileLog({ taskId: 'SISTEMA', level: 'warn', message: String(err?.message || err).slice(0, 300) });
+  }
+}
+function scheduleHolidayChecks() {
+  setTimeout(runHolidayCheck, 20_000);
+  setInterval(runHolidayCheck, 3 * 3600 * 1000);
+}
+
 // ---- IPC: tasks ----
 ipcMain.handle('tasks:list', () => {
-  return getTasks().map((t) => ({ ...t, nextRun: nextRunForTask(t) }));
+  return getTasks().map((t) => ({ ...t, nextRun: nextRunForTask(t), autoExceptions: holidayExceptionsFor(t.holidays) }));
 });
 
 ipcMain.handle('tasks:get', (_e, id) => getTask(id));
@@ -811,6 +842,40 @@ ipcMain.handle('exceptions:apply', (_e, ids, exception) => {
 });
 
 // ---- IPC: schedule preview ("simulatore") — next occurrences for an unsaved schedule ----
-ipcMain.handle('schedule:preview', (_e, schedule, exceptions) => {
-  return upcomingOccurrencesForSchedule(schedule, new Date(), 8, normalizeExceptions(exceptions)).map((d) => d.toISOString());
+ipcMain.handle('schedule:preview', (_e, schedule, exceptions, holidays) => {
+  const ex = mergeExceptions(normalizeExceptions(exceptions), holidays);
+  return upcomingOccurrencesForSchedule(schedule, new Date(), 8, ex).map((d) => d.toISOString());
 });
+
+// ---- IPC: red calendar ("date rosse") ----
+// The same rule for several tasks at once: { mode: 'off'|'treat'|'skip', treatAs }
+ipcMain.handle('holidays:apply', (_e, ids, rule) => {
+  const wanted = new Set(Array.isArray(ids) ? ids : []);
+  const holidays = normalizeTaskHolidays(rule);
+  let count = 0;
+  for (const t of getTasks()) {
+    if (!wanted.has(t.id)) continue;
+    saveTask({ ...t, holidays });
+    count++;
+  }
+  return { ok: true, count };
+});
+// the red days of the next 14 months with what a rule would do on them (for the editor and the settings page)
+ipcMain.handle('holidays:list', () => {
+  const s = getSettings();
+  const y = new Date().getFullYear();
+  const today = dayKeyOf(new Date());
+  return holidayDays(s.holidays, s.language, y, y + 1).filter((d) => d.date >= today).slice(0, 24);
+});
+// every built-in day of the current calendar (also the ones left out), so that the settings page can switch each one
+ipcMain.handle('holidays:catalog', () => {
+  const s = getSettings();
+  return catalogDays(s.holidays, s.language, new Date().getFullYear());
+});
+ipcMain.handle('holidays:upcoming', () => holidayAlerts.upcoming(new Date(), 90));
+ipcMain.handle('holidays:banner', () => holidayAlerts.banner(new Date()));
+ipcMain.handle('holidays:dismiss', (_e, date) => {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(date))) holidayAlerts.dismiss(String(date));
+  return true;
+});
+ipcMain.handle('holidays:test-notice', () => holidayAlerts.test(new Date()));

@@ -17,7 +17,7 @@ contextBridge.exposeInMainWorld('api', {
     importOne: () => ipcRenderer.invoke('task:import')
   },
   schedules: {
-    preview: (schedule, exceptions) => ipcRenderer.invoke('schedule:preview', schedule, exceptions)
+    preview: (schedule, exceptions, holidays) => ipcRenderer.invoke('schedule:preview', schedule, exceptions, holidays)
   },
   settings: {
     get: () => ipcRenderer.invoke('settings:get'),
@@ -62,6 +62,15 @@ contextBridge.exposeInMainWorld('api', {
   exceptions: {
     apply: (ids, exception) => ipcRenderer.invoke('exceptions:apply', ids, exception)
   },
+  holidays: {
+    apply: (ids, rule) => ipcRenderer.invoke('holidays:apply', ids, rule),
+    list: () => ipcRenderer.invoke('holidays:list'),
+    catalog: () => ipcRenderer.invoke('holidays:catalog'),
+    upcoming: () => ipcRenderer.invoke('holidays:upcoming'),
+    banner: () => ipcRenderer.invoke('holidays:banner'),
+    dismiss: (date) => ipcRenderer.invoke('holidays:dismiss', date),
+    testNotice: () => ipcRenderer.invoke('holidays:test-notice')
+  },
   files: {
     reveal: (filePath) => ipcRenderer.invoke('file:reveal', filePath)
   },
@@ -76,6 +85,7 @@ contextBridge.exposeInMainWorld('api', {
     log: (cb) => ipcRenderer.on('event:log', (_e, data) => cb(data)),
     progress: (cb) => ipcRenderer.on('event:progress', (_e, data) => cb(data)),
     taskStarted: (cb) => ipcRenderer.on('event:task-started', (_e, data) => cb(data)),
+    holidayBanner: (cb) => ipcRenderer.on('event:holiday-banner', (_e, data) => cb(data)),
     updateAvailable: (cb) => ipcRenderer.on('event:update-available', (_e, data) => cb(data)),
     updateProgress: (cb) => ipcRenderer.on('event:update-progress', (_e, data) => cb(data)),
     taskFinished: (cb) => ipcRenderer.on('event:task-finished', (_e, data) => cb(data))

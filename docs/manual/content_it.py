@@ -9,6 +9,7 @@ IT = dict(manual="Manuale d'uso", version="Versione", license="Licenza MIT © 20
 <li><b>Azioni</b> prima e dopo il download: pulizia della cartella, rinomina dei file preesistenti, esecuzione di programmi o script, spostamento, apertura, notifiche.</li>
 <li><b>Tentativi automatici</b> in caso di errore, <b>attesa di un file pubblicato in ritardo</b> (capitolo 13.1) e avvisi via <b>email</b> e <b>Telegram</b>; report riepilogativo periodico.</li>
 <li><b>Eccezioni di calendario</b>: salta un giorno, oppure fallo seguire le pianificazioni di un altro giorno della settimana (capitolo 8.6).</li>
+<li><b>Date rosse</b>: l'app conosce le festività, applica il palinsesto della domenica (o salta) ai task che scegli e ti avvisa con giorni di anticipo (capitolo 8.7).</li>
 <li><b>Dashboard</b> con statistiche e grafici, categorie con colori, storico, log su file.</li>
 <li>Interfaccia in <b>italiano, inglese e spagnolo</b>, tema chiaro e scuro, formati di data e ora personalizzabili.</li>
 <li><b>Aggiornamenti guidati</b>: l'app segnala le nuove versioni e scarica e verifica l'installer giusto, senza installarlo senza il tuo consenso.</li>
@@ -134,8 +135,20 @@ IT = dict(manual="Manuale d'uso", version="Versione", license="Licenza MIT © 20
 <tr><td><b>Tratta come un altro giorno della settimana</b></td><td>il giorno segue le pianificazioni di quel giorno. Esempio: un'agenzia di notizie applica il palinsesto della domenica a un mercoledì festivo; con <i>Tratta come domenica</i> le pianificazioni «lun–ven» restano ferme e partono quelle del weekend (tieni quindi una pianificazione feriale e una del weekend, ognuna con i suoi orari). Un'espressione cron dà, in quel giorno, gli orari che ha nel giorno più vicino con quel giorno della settimana, nella stessa settimana.</td></tr></table>
 <ul>
 <li><b>Più task insieme:</b> <i>Applica a più task…</i> aggiunge la stessa eccezione ai task che spunti, oppure a un'intera categoria con un clic. Ogni task conserva la sua copia, che puoi cambiare o togliere da sola.</li>
-<li>Le festività si inseriscono <b>a mano</b>: cambiano da Paese a Paese e non tutte cambiano i download.</li>
+<li>Le festività si possono inserire <b>a mano</b> qui, oppure seguire in automatico con la regola <i>Date rosse</i> (capitolo 8.7): cambiano da Paese a Paese e non tutte le agenzie cambiano i download.</li>
 <li>Un giorno saltato compare come <i>saltato (eccezione)</i> nell'attività recente, con l'etichetta <i>Oggi saltato</i> sul task; non è un fallimento: nessun avviso, nessun errore nelle statistiche né nel report riepilogativo. Il nome del file usa sempre la data vera. Le esecuzioni manuali e le pianificazioni «una tantum» non cambiano; quelle «ogni N minuti» si fermano nei giorni saltati e non vengono spostate da <i>Tratta come</i>.</li>
+</ul>
+<h3>8.7 Date rosse (festività)</h3>
+<p>Nelle feste un'agenzia di solito manda il palinsesto della domenica. Invece di ricordartelo ogni volta, lascia che sia l'app a seguire il calendario:</p>
+<ol>
+<li>In <i>Impostazioni → Avvisi → Date rosse</i> scegli il <b>calendario</b>: Italia o Spagna (calcolati per ogni anno, Pasqua compresa), <i>Automatico</i> (dalla lingua dell'app) oppure <i>Nessuno</i> per usare solo le tue date. Togli la spunta ai giorni che non ti interessano e aggiungi <b>le tue date</b> (un patrono, un giorno di chiusura), una tantum o ogni anno.</li>
+<li>In ogni task, la scheda <b>Date rosse</b> (sotto le pianificazioni) dice cosa fa il task in quei giorni: <i>Nessuna regola</i> (gli orari del giorno), <i>Segui gli orari di un altro giorno</i> (di solito la domenica) oppure <i>Salta</i>. <i>Applica a più task…</i> dà la stessa regola a un'intera categoria con un clic: utile quando solo un'agenzia segue le festività e le altre no.</li>
+<li>Fine: ogni anno il task segue da solo il calendario. Un'<b>eccezione di calendario scritta a mano</b> per lo stesso giorno vince sempre sulla regola (un'agenzia chiusa in un giorno che il calendario non conosce, o che questa volta non segue la festa).</li>
+</ol>
+<p><b>Avviso con anticipo.</b> Alcuni giorni prima di ogni data rossa (7 di default; e ancora il giorno prima) l'app ti scrive per <b>email, Telegram, notifica del computer e banner nell'app</b>, così funziona anche su un PC che nessuno guarda. Il messaggio dice quali task seguono già il palinsesto della domenica (o saltano) e quali task hanno un download quel giorno e nessuna regola: <b>il promemoria per chiedere a quelle agenzie cosa faranno</b>. Ogni canale viene avvisato una sola volta per data rossa, e riprovato più tardi se non è andato a buon fine. Una festa che cade di domenica non viene annunciata (salvo che un task salti le festività). <i>Invia avviso di prova</i> nelle impostazioni manda il testo vero per la prossima data rossa senza contarlo come già dato.</p>
+<ul>
+<li>Un task che segue il calendario mostra <i>Oggi come domenica</i> (oppure <i>Oggi saltato</i>) nell'elenco, e la cronologia annota le pianificazioni che non sono partite, come per ogni eccezione. Le esecuzioni manuali e le pianificazioni una tantum non cambiano.</li>
+<li>Sono incorporati solo i calendari dei Paesi elencati; per gli altri scegli <i>Nessuno</i> e aggiungi le tue date.</li>
 </ul>
 <div class="note">Le pianificazioni non recuperano gli orari passati: se l'app è spenta all'ora prevista, quel download non viene eseguito. Attiva <b>«Avvisa all'avvio se sono state saltate pianificazioni»</b> (Impostazioni → Affidabilità) per essere avvisato.</div>
 """, True),
@@ -326,7 +339,8 @@ IT = dict(manual="Manuale d'uso", version="Versione", license="Licenza MIT © 20
 <tr><td>«Nessun file nuovo: l'ultimo che corrisponde…»</td><td>Un nome con <code>*</code> ha trovato solo il file preso l'ultima volta: quello nuovo non è ancora stato pubblicato. Non c'è niente da correggere: la finestra di attesa e i tentativi continuano. «Nessun file corrisponde» significa che la cartella non contiene niente con quel modello: controlla il modello e la cartella.</td></tr>
 <tr><td>FTP: «550 file non trovato»</td><td>Leggi il messaggio: indica la cartella di accesso e i file presenti; correggi il percorso o attendi che il file sia pubblicato. Ricorda la doppia barra per i percorsi assoluti.</td></tr>
 <tr><td>Il file scaricato è una pagina di errore, o il file è pubblicato in ritardo</td><td>Attiva «Attesa del file» nel task (capitolo 13.1): file vuoti, troppo piccoli e pagine web vengono ritentati finché la finestra non finisce. Oppure attiva «Verifica che il file non sia troppo piccolo» nelle Impostazioni.</td></tr>
-<tr><td>Un download non è partito in un giorno festivo</td><td>Guarda le <i>Eccezioni di calendario</i> del task (capitolo 8.6) e la nota <i>saltato (eccezione)</i> nell'attività recente.</td></tr>
+<tr><td>Un download non è partito in un giorno festivo</td><td>Guarda le schede <i>Date rosse</i> ed <i>Eccezioni di calendario</i> del task (capitoli 8.6 e 8.7) e la nota <i>saltato (eccezione)</i> nell'attività recente.</td></tr>
+<tr><td>Un download è partito in un giorno festivo con gli orari feriali</td><td>Il task non ha una regola <i>Date rosse</i>, oppure il giorno non è nel calendario (Impostazioni → Avvisi → Date rosse). Aggiungi la regola al task, o un'eccezione di calendario per quel giorno.</td></tr>
 <tr><td>Le password sono sparite dopo il trasferimento</td><td>Sono legate all'utente e al computer: reinseriscile.</td></tr>
 <tr><td>Non arrivano email/Telegram</td><td>Usa i pulsanti di prova nelle Impostazioni e controlla il messaggio d'errore.</td></tr>
 <tr><td>Download doppi</td><td>Probabilmente sono aperte due copie dell'app (vecchia e nuova): chiudi quella che non serve con «Esci».</td></tr>
