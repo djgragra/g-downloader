@@ -2,8 +2,9 @@
 
 Versions use `YY.M.N`. Newest first.
 
-## Unreleased
+## 26.12.2 — 2026-12-22
 - **The "stays in the tray" box can be switched off.** When the window is closed the box now has a *Don't show this message again* tick; Settings → General brings it back.
+- Dependency updates: Electron 44.13.3, nodemailer 10.6.11, cron-parser 5.11.0.
 
 ## 26.12.1 — 2026-12-08
 - **Red days: the app follows the holiday calendar by itself.** News agencies send their Sunday timetable on public holidays, and until now the calendar exception had to be entered by hand every time. In *Settings → Alerts → Red days* choose a calendar (Italy or Spain, computed every year, Easter included; or none and use only your own days), untick the days you do not care about and add your own (a patron saint, a closing day), one-off or yearly. In each task the new **Red days** card says what it does on those days: *no rule*, *follow the timetable of another weekday* (usually Sunday) or *skip*; *Apply to several tasks…* gives the rule to a whole category at once, so only the agency that follows the holidays can be set. An exception written by hand for the same day always wins over the rule.
