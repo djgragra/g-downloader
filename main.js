@@ -27,8 +27,6 @@ import {
   setUpdateState,
   getLastSeenVersion,
   setLastSeenVersion,
-  getCloseHintShown,
-  setCloseHintShown,
   hadSettingsFile,
   settingsFile,
   syncHolidayContext
@@ -126,17 +124,23 @@ function createWindow() {
     if (!isQuitting) {
       e.preventDefault();
       mainWindow.hide();
-      // said once: the window closes into the tray (apps/COMMON-FEATURES.md 5.5)
-      if (!getCloseHintShown()) {
-        setCloseHintShown();
+      // the window closes into the tray: a box says so until the user ticks "Don't show again" (apps/COMMON-FEATURES.md 5.5)
+      if (getSettings().closeHint !== false) {
         dialog
           .showMessageBox({
             type: 'info',
             title: 'G-Downloader',
             message: M("Il programma è ancora in esecuzione nella system tray."),
-            detail: M("L'icona appare nell'area notifiche in basso a destra.\n\n• Doppio click sull'icona → riapri finestra\n• Tasto destro sull'icona → Esci → chiudi completamente\n\nQuesto avviso compare una sola volta."),
+            detail: M("L'icona appare nell'area notifiche in basso a destra.\n\n• Doppio click sull'icona → riapri finestra\n• Tasto destro sull'icona → Esci → chiudi completamente"),
             buttons: ['OK'],
+            checkboxLabel: M("Non mostrare più questo messaggio"),
+            checkboxChecked: false,
             icon: trayIcon(getSettings().trayIconStyle)
+          })
+          .then((r) => {
+            if (!r.checkboxChecked) return;
+            const next = updateSettings({ closeHint: false });
+            if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('event:settings-changed', next); // the switch in Settings → General follows
           })
           .catch(() => {});
       }

@@ -2,6 +2,9 @@
 
 Versions use `YY.M.N`. Newest first.
 
+## Unreleased
+- **The "stays in the tray" box can be switched off.** When the window is closed the box now has a *Don't show this message again* tick; Settings → General brings it back.
+
 ## 26.12.1 — 2026-12-08
 - **Red days: the app follows the holiday calendar by itself.** News agencies send their Sunday timetable on public holidays, and until now the calendar exception had to be entered by hand every time. In *Settings → Alerts → Red days* choose a calendar (Italy or Spain, computed every year, Easter included; or none and use only your own days), untick the days you do not care about and add your own (a patron saint, a closing day), one-off or yearly. In each task the new **Red days** card says what it does on those days: *no rule*, *follow the timetable of another weekday* (usually Sunday) or *skip*; *Apply to several tasks…* gives the rule to a whole category at once, so only the agency that follows the holidays can be set. An exception written by hand for the same day always wins over the rule.
 - **Advance notice before every red day.** Some days before (7 by default, and again the day before) the app writes by **email, Telegram, a computer notification and a banner in the app**: which tasks already follow the Sunday timetable (or skip) and which have a download that day and no rule, as a reminder to ask those agencies what they will do. Each channel is told once per day and tried again if it failed; *Send a test notice* checks the whole chain.

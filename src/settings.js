@@ -14,6 +14,7 @@ export function defaults(platform = process.platform) {
     startOnBoot: true,
     startMinimized: false,
     keepAwake: false, // keep the PC from going to sleep while the app runs
+    closeHint: true, // the box shown when the window is closed (the app stays in the tray); the box has a "Don't show again" tick that turns this off
     installationName: '', // shown in every alert as [G-Downloader · name]; empty = the computer name
     notifyOnSuccess: true,
     notifyOnError: true,
@@ -120,7 +121,7 @@ export function sanitizeSettings(raw, base = defaults()) {
   const set = (k, v) => {
     s[k] = v;
   };
-  for (const k of ['startOnBoot', 'startMinimized', 'keepAwake', 'notifyOnSuccess', 'notifyOnError', 'openFolderOnNotificationClick', 'checkMinFileSize', 'warnIfUnchanged', 'checkUpdates', 'watchdogMissedSchedules']) {
+  for (const k of ['startOnBoot', 'startMinimized', 'keepAwake', 'closeHint', 'notifyOnSuccess', 'notifyOnError', 'openFolderOnNotificationClick', 'checkMinFileSize', 'warnIfUnchanged', 'checkUpdates', 'watchdogMissedSchedules']) {
     if (k in r) set(k, bool(r[k], s[k]));
   }
   if ('updateAlert' in r) set('updateAlert', bool(r.updateAlert, s.updateAlert));

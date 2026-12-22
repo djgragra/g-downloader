@@ -278,7 +278,7 @@ ES = dict(manual="Manual de usuario", version="Versión", license="Licencia MIT 
 <tr><td>Actualizaciones</td><td>consulta el capítulo 16</td></tr>
 <tr><td>Copia de seguridad</td><td>consulta el capítulo 15</td></tr>
 <tr><td>Ayuda e información</td><td>abre la página <i>Ayuda e información</i>: versión, licencia, enlaces, privacidad, <b>Copiar info para asistencia</b> (versión, sistema, idioma, nombre de la instalación, última comprobación de actualizaciones y último error: nunca ajustes, direcciones, contraseñas ni nombres de archivo), <b>Abrir carpeta de registros</b>, la guía y una pequeña tarjeta con la hucha: pulsar la hucha o el botón abre la página de apoyo del sitio web en el idioma de la app (dentro de la app no se pide nunca nada)</td></tr></table>
-<p>Cerrar la ventana mantiene la app en la bandeja (con un aviso solo la primera vez); iniciar la app una segunda vez muestra la ventana que ya está abierta; el tamaño y la posición de la ventana se recuerdan.</p>
+<p>Cerrar la ventana mantiene la app en la bandeja (aparece un aviso con la casilla «No volver a mostrar este mensaje»; el interruptor en Ajustes → General lo reactiva); iniciar la app una segunda vez muestra la ventana que ya está abierta; el tamaño y la posición de la ventana se recuerdan.</p>
 <h3>Formato de fecha y hora</h3>
 <p>El formato numérico (orden día/mes, 24 horas o AM/PM) se elige por separado del idioma: Automático, o 24h DD/MM/AAAA, AM/PM MM/DD/AAAA, ISO 24h AAAA-MM-DD, etc. En cambio, los <b>nombres</b> de los días y los meses siguen el idioma de la interfaz. Los campos de hora del editor de programaciones cambian de formato al reiniciar la app.</p>
 """, True),

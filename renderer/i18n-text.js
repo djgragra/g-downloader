@@ -1948,13 +1948,17 @@ const UI_TEXT = {
   "Unattended use",
   "Uso desatendido"
  ],
+ "Quando chiudo la finestra, avvisami che l'app resta attiva nella tray": [
+  "When I close the window, tell me that the app keeps running in the tray",
+  "Al cerrar la ventana, avisarme de que la app sigue activa en la bandeja"
+ ],
  "Tieni sveglio il computer finché l'app è aperta (impedisce la sospensione)": [
   "Keep the computer awake while the app is open (prevents sleep)",
   "Mantén el equipo despierto mientras la app esté abierta (impide la suspensión)"
  ],
- "Chiudendo la finestra l'app resta nella tray (un solo avviso la prima volta); una seconda apertura mostra la finestra già aperta; dimensione e posizione della finestra vengono ricordate.": [
-  "Closing the window keeps the app in the tray (one notice, the first time); starting it a second time shows the window already open; the size and position of the window are remembered.",
-  "Al cerrar la ventana la app sigue en la bandeja (un solo aviso la primera vez); un segundo inicio muestra la ventana ya abierta; se recuerdan el tamaño y la posición de la ventana."
+ "Chiudendo la finestra l'app resta nella tray (con un avviso, che si può togliere); una seconda apertura mostra la finestra già aperta; dimensione e posizione della finestra vengono ricordate.": [
+  "Closing the window keeps the app in the tray (with a notice you can switch off); starting it a second time shows the window already open; the size and position of the window are remembered.",
+  "Al cerrar la ventana la app sigue en la bandeja (con un aviso que se puede desactivar); un segundo inicio muestra la ventana ya abierta; se recuerdan el tamaño y la posición de la ventana."
  ],
  "Notifiche": [
   "Notifications",

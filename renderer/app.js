@@ -2048,6 +2048,7 @@ function settingsGeneralHtml(s) {
       <h4 class="settings-sub">${L("Uso non presidiato")}</h4>
       ${toggleRow('startOnBoot', L("Avvia G-Downloader all'accensione del computer"), s.startOnBoot)}
       ${toggleRow('startMinimized', L("Avvia ridotto a icona (nella tray)"), s.startMinimized)}
+      ${toggleRow('closeHint', L("Quando chiudo la finestra, avvisami che l'app resta attiva nella tray"), s.closeHint !== false)}
       ${toggleRow('keepAwake', L("Tieni sveglio il computer finché l'app è aperta (impedisce la sospensione)"), s.keepAwake)}
       <div class="field">
         <label>${L("Icona barra menù")}</label>
@@ -2056,7 +2057,7 @@ function settingsGeneralHtml(s) {
           <option value="color" ${s.trayIconStyle === 'color' ? 'selected' : ''}>${L("Blu (colore del brand)")}</option>
         </select>
       </div>
-      <div class="hint">${L("Chiudendo la finestra l'app resta nella tray (un solo avviso la prima volta); una seconda apertura mostra la finestra già aperta; dimensione e posizione della finestra vengono ricordate.")}</div>
+      <div class="hint">${L("Chiudendo la finestra l'app resta nella tray (con un avviso, che si può togliere); una seconda apertura mostra la finestra già aperta; dimensione e posizione della finestra vengono ricordate.")}</div>
       <h4 class="settings-sub">${L("Notifiche")}</h4>
       ${toggleRow('notifyOnSuccess', L("Notifica quando un download va a buon fine"), s.notifyOnSuccess)}
       ${toggleRow('notifyOnError', L("Notifica in caso di errore"), s.notifyOnError)}
@@ -3710,6 +3711,10 @@ function initGlobalUI() {
     if (!state.activeDownloads[taskId]) return;
     Object.assign(state.activeDownloads[taskId], { pct, received, total });
     renderActiveWidget();
+  });
+  window.api.on.settingsChanged((next) => {
+    state.settings = next;
+    if (state.mode === 'settings') renderSettings();
   });
   window.api.on.updateAvailable((info) => showUpdateBanner(info));
   window.api.on.updateProgress(onUpdateProgress);
