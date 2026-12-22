@@ -278,7 +278,7 @@ IT = dict(manual="Manuale d'uso", version="Versione", license="Licenza MIT © 20
 <tr><td>Aggiornamenti</td><td>vedi capitolo 16</td></tr>
 <tr><td>Backup</td><td>vedi capitolo 15</td></tr>
 <tr><td>Aiuto e informazioni</td><td>apre la pagina <i>Aiuto e informazioni</i>: versione, licenza, collegamenti, privacy, <b>Copia info per assistenza</b> (versione, sistema, lingua, nome dell'installazione, ultimo controllo aggiornamenti e ultimo errore: mai impostazioni, indirizzi, password o nomi di file), <b>Apri cartella log</b>, la guida e un piccolo riquadro con il salvadanaio: un clic sul salvadanaio o sul pulsante apre la pagina di sostegno del sito nella lingua dell'app (nell'app non viene mai chiesto nulla)</td></tr></table>
-<p>Chiudendo la finestra l'app resta nella barra di sistema (un avviso solo la prima volta); avviando l'app una seconda volta si vede la finestra già aperta; dimensione e posizione della finestra vengono ricordate.</p>
+<p>Chiudendo la finestra l'app resta nella barra di sistema (compare un avviso con la casella «Non mostrare più questo messaggio»; l'interruttore in Impostazioni → Generale lo riattiva); avviando l'app una seconda volta si vede la finestra già aperta; dimensione e posizione della finestra vengono ricordate.</p>
 <h3>Formato di data e ora</h3>
 <p>Il formato numerico (ordine giorno/mese, 24 ore o AM/PM) si sceglie a parte dalla lingua: Automatico, oppure 24 ore GG/MM/AAAA, AM/PM MM/GG/AAAA, 24 ore ISO AAAA-MM-GG, ecc. I <b>nomi</b> dei giorni e dei mesi seguono invece la lingua dell'interfaccia. I campi orario dell'editor delle pianificazioni cambiano formato dopo il riavvio dell'app.</p>
 """, True),

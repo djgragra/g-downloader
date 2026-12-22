@@ -278,7 +278,7 @@ EN = dict(manual="User manual", version="Version", license="MIT License © 2026 
 <tr><td>Updates</td><td>see chapter 16</td></tr>
 <tr><td>Backup</td><td>see chapter 15</td></tr>
 <tr><td>Help &amp; About</td><td>opens the <i>Help and information</i> page: version, licence, links, privacy, <b>Copy support info</b> (version, system, language, installation name, last update check and last error: never settings, addresses, passwords or file names), <b>Open logs folder</b>, the guide and a small tip card with the tip jar: clicking the jar or the button opens the support page of the website in the language of the app (nothing is ever asked inside the app)</td></tr></table>
-<p>Closing the window keeps the app in the tray (a notice the first time only); starting the app a second time shows the window that is already open; the size and position of the window are remembered.</p>
+<p>Closing the window keeps the app in the tray (a notice appears, with a "Don't show this message again" box; the switch in Settings → General brings it back); starting the app a second time shows the window that is already open; the size and position of the window are remembered.</p>
 <h3>Date and time format</h3>
 <p>The numeric format (day/month order, 24-hour or AM/PM) is chosen separately from the language: Automatic, or 24h DD/MM/YYYY, AM/PM MM/DD/YYYY, ISO 24h YYYY-MM-DD, etc. The <b>names</b> of days and months follow the interface language instead. The time fields of the schedule editor change format after restarting the app.</p>
 """, True),

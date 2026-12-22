@@ -1,6 +1,6 @@
 {
   "name": "g-downloader",
-  "version": "26.12.1",
+  "version": "26.12.2",
   "description": "App di download pianificati con nomi variabili, rename post-download e azioni successive",
   "main": "main.js",
   "type": "module",
@@ -18,13 +18,13 @@
   },
   "dependencies": {
     "basic-ftp": "^6.2.3",
-    "cron-parser": "^5.10.2",
+    "cron-parser": "^5.11.0",
     "date-fns": "^4.4.0",
     "electron-store": "^12.0.0",
-    "nodemailer": "^10.1.2"
+    "nodemailer": "^10.6.11"
   },
   "devDependencies": {
-    "electron": "^44.9.0",
+    "electron": "^44.13.3",
     "electron-builder": "^26.15.3"
   },
   "build": {

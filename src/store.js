@@ -30,7 +30,6 @@ const store = new Store({
     // kept apart from the settings on purpose: not part of a backup, not reset by an import
     updateState: { skipVersion: '', remindUntil: 0, lastCheck: null },
     lastSeenVersion: '',
-    closeHintShown: false,
     settings: defaults()
   }
 });
@@ -149,8 +148,6 @@ export function setUpdateState(patch) {
 }
 export const getLastSeenVersion = () => store.get('lastSeenVersion') || '';
 export const setLastSeenVersion = (v) => store.set('lastSeenVersion', String(v || ''));
-export const getCloseHintShown = () => !!store.get('closeHintShown');
-export const setCloseHintShown = () => store.set('closeHintShown', true);
 
 export function getTasks() {
   return store.get('tasks').map((t) => mapTaskSecrets(t, open));

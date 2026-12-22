@@ -537,9 +537,13 @@ const TEXT = {
   "Manual folder cleanup: {folder}",
   "Limpieza manual de la carpeta: {folder}"
  ],
- "L'icona appare nell'area notifiche in basso a destra.\n\n• Doppio click sull'icona → riapri finestra\n• Tasto destro sull'icona → Esci → chiudi completamente\n\nQuesto avviso compare una sola volta.": [
-  "The icon appears in the notification area at the bottom right.\n\n• Double-click the icon → reopen the window\n• Right-click the icon → Quit → close completely\n\nThis notice appears only once.",
-  "El icono aparece en el área de notificaciones, abajo a la derecha.\n\n• Doble clic en el icono → reabrir la ventana\n• Clic derecho en el icono → Salir → cerrar por completo\n\nEste aviso aparece una sola vez."
+ "L'icona appare nell'area notifiche in basso a destra.\n\n• Doppio click sull'icona → riapri finestra\n• Tasto destro sull'icona → Esci → chiudi completamente": [
+  "The icon appears in the notification area at the bottom right.\n\n• Double-click the icon → reopen the window\n• Right-click the icon → Quit → close completely",
+  "El icono aparece en el área de notificaciones, abajo a la derecha.\n\n• Doble clic en el icono → reabrir la ventana\n• Clic derecho en el icono → Salir → cerrar por completo"
+ ],
+ "Non mostrare più questo messaggio": [
+  "Don't show this message again",
+  "No volver a mostrar este mensaje"
  ],
  "Una password salvata non si può aprire su questo PC o con questo utente: va riscritta ({id}).": [
   "A saved password cannot be opened on this PC or by this user: it must be typed again ({id}).",

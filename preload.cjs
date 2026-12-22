@@ -86,6 +86,7 @@ contextBridge.exposeInMainWorld('api', {
     progress: (cb) => ipcRenderer.on('event:progress', (_e, data) => cb(data)),
     taskStarted: (cb) => ipcRenderer.on('event:task-started', (_e, data) => cb(data)),
     holidayBanner: (cb) => ipcRenderer.on('event:holiday-banner', (_e, data) => cb(data)),
+    settingsChanged: (cb) => ipcRenderer.on('event:settings-changed', (_e, data) => cb(data)),
     updateAvailable: (cb) => ipcRenderer.on('event:update-available', (_e, data) => cb(data)),
     updateProgress: (cb) => ipcRenderer.on('event:update-progress', (_e, data) => cb(data)),
     taskFinished: (cb) => ipcRenderer.on('event:task-finished', (_e, data) => cb(data))
