@@ -95,8 +95,8 @@ jobs:
             name: windows
             command: npm run dist:win
             artifact: release/*.exe
-          # macos-latest had no free hosted runner for 26.12.2 (job never acquired)
-          - os: macos-15
+          # Intel runner: the arm64 ones had no capacity for 26.12.2. electron-builder still makes both DMGs.
+          - os: macos-15-intel
             name: macos
             command: npx electron-builder --mac --x64 --arm64
             artifact: release/*.dmg
